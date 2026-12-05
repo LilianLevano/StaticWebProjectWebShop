@@ -1,0 +1,16 @@
+# Telify en production, derrière le cloudflared central du serveur.
+# Aucun port publié : cloudflared joint le conteneur par le réseau Docker telify_default.
+# Route du tunnel : http://telify:8080
+name: telify
+
+services:
+  telify:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
