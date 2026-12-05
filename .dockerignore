@@ -1,0 +1,11 @@
+# Seul le dossier frontend entre dans l'image
+.git
+.idea
+backend
+source material
+frontend/planning
+*.md
+*.docx
+Dockerfile
+docker-compose.yml
+.dockerignore
