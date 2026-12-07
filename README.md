@@ -43,7 +43,9 @@ Chat-GPT werd gebruikt tijdens het maken van dit project.
   - tips over het gebruiken van verschillende kleuren met elkaar
   - voorbeelden van reviews, karakteristieken en prijzen van smartphones te krijgen om het procesus te versnellen.    
 
-**Geen enkele stuk code werd gegenereerd door AI in dit project**  
+**Geen enkele stuk HTML- of CSS-code van de webshop werd gegenereerd door AI.**  
+
+**De Docker-bestanden werden wel gegenereerd door AI:** `Dockerfile`, `docker-compose.yml` en `.dockerignore`, net als de sectie [Docker en online zetten](#docker-en-online-zetten) van deze README.  
 
 **Unsplash** werd gebruikt om copyright-free beelden te gebruiken voor alle producten.  
 **Canva** werd gebruikt om de grootte van de verschillende afbeeldingen makkelijk te controleren en toe te voegen aan het project.  
