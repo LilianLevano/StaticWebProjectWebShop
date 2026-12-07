@@ -2,7 +2,8 @@
 
 Telify is een webshop gemaakt enkel met HTML en CSS. 
 Het biedt een aantal producten, met elk een specifieke pagina met verschillende afbeeldingen en karakteristieken.
-Het site is volledig responsive en kan op mobiele devices gebruikt worden.
+Het site is volledig responsive en kan op mobiele devices gebruikt worden.  
+De webshop wordt geserveerd door nginx in een Docker-container, achter een Cloudflare Tunnel (zie [Docker en online zetten](#docker-en-online-zetten)).
 
 ## Plan van aanpak
 
@@ -42,7 +43,9 @@ Chat-GPT werd gebruikt tijdens het maken van dit project.
   - tips over het gebruiken van verschillende kleuren met elkaar
   - voorbeelden van reviews, karakteristieken en prijzen van smartphones te krijgen om het procesus te versnellen.    
 
-**Geen enkele stuk code werd gegenereerd door AI in dit project**  
+**Geen enkele stuk HTML- of CSS-code van de webshop werd gegenereerd door AI.**  
+
+**De Docker-bestanden werden wel gegenereerd door AI:** `Dockerfile`, `docker-compose.yml` en `.dockerignore`, net als de sectie [Docker en online zetten](#docker-en-online-zetten) van deze README.  
 
 **Unsplash** werd gebruikt om copyright-free beelden te gebruiken voor alle producten.  
 **Canva** werd gebruikt om de grootte van de verschillende afbeeldingen makkelijk te controleren en toe te voegen aan het project.  
@@ -56,6 +59,48 @@ Chat-GPT werd gebruikt tijdens het maken van dit project.
 - Op de homepage heeft elke product en review een kleine effect wanneer het wordt gehovered
 - De backend is niet responsief. Het kan breken op kleinere schermen.
 - Op de backend, in de categorie "Actie" in de table, de groene knop edit werkt en stuurt u naar een HTML pagina om een product te "wijzigen".
+
+## Docker en online zetten
+
+De website draait in productie in een Docker-container. Er is geen build-stap: nginx serveert de HTML- en CSS-bestanden zoals ze zijn.
+
+| Bestand | Rol |
+|---|---|
+| `Dockerfile` | Image op basis van `nginxinc/nginx-unprivileged:alpine`. Kopieert enkel de map `frontend/` en bevat de nginx-configuratie. |
+| `docker-compose.yml` | Start de service `telify`, zonder gepubliceerde poort, achter de centrale `cloudflared` van de server. |
+| `.dockerignore` | Houdt `backend/`, `.git`, `.idea`, de Markdown-bestanden en de Docker-bestanden zelf buiten de image. |
+
+**Let op:** enkel de webshop (`frontend/`) staat online. De backend (admin-pagina's) zit niet in de image.
+
+### Lokaal testen
+
+```bash
+docker build -t telify .
+docker run --rm -p 8080:8080 telify
+```
+
+De site is dan bereikbaar op http://localhost:8080.
+
+### Op de server
+
+```bash
+docker compose up -d --build
+```
+
+- De container publiceert geen enkele poort: enkel `cloudflared` bereikt hem, via het Docker-netwerk `telify_default`.
+- De centrale `cloudflared`-container moet ook op dat netwerk zitten (als extern netwerk in zijn eigen `docker-compose.yml`, of met `docker network connect telify_default <naam-van-de-cloudflared-container>`).
+- Route in de Cloudflare Tunnel: `http://telify:8080`.
+
+### Beveiliging en performantie
+
+- nginx draait zonder root-rechten en luistert op poort 8080.
+- De container is read-only (enkel `/tmp` is beschrijfbaar), zonder Linux-capabilities (`cap_drop: ALL`) en met `no-new-privileges`.
+- Security headers op elke response: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy en Cross-Origin-Opener-Policy. HSTS wordt enkel gestuurd wanneer de bezoeker via HTTPS (Cloudflare) binnenkomt.
+- Het echte IP-adres van de bezoeker wordt uit `CF-Connecting-IP` gelezen, voor de logs.
+- Verborgen bestanden (`.git`, `.env`…) geven altijd een 404.
+- Cache: afbeeldingen en icoontjes worden een week bewaard; HTML en CSS worden bij elk bezoek opnieuw gecontroleerd (`no-cache`), zodat een update meteen zichtbaar is.
+- Gzip-compressie voor HTML, CSS en SVG.
+- Een healthcheck controleert elke 30 seconden of de site antwoordt.
 
 ## Commentaar
  
